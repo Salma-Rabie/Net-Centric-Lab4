@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rain-processor, namespace: weather-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: rain-processor}}
+  template:
+    metadata: {labels: {app: rain-processor}}
+    spec:
+      containers:
+      - name: rain-processor
+        image: rain-processor:1.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka:9092"}
+        - {name: WEATHER_TOPIC, value: "weather-readings"}
+        - {name: RAIN_TOPIC, value: "rain-alerts"}

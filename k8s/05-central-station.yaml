@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: central-station, namespace: weather-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: central-station}}
+  template:
+    metadata: {labels: {app: central-station}}
+    spec:
+      containers:
+      - name: central-station
+        image: central-station:1.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka:9092"}
+        - {name: WEATHER_TOPIC, value: "weather-readings"}
+        - {name: RAIN_TOPIC, value: "rain-alerts"}
+        - {name: DB_URL, value: "jdbc:postgresql://postgres:5432/weatherdb"}
+        - {name: DB_USER, value: "weather"}
+        - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: postgres-secret, key: DB_PASSWORD}}}

@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: weather-station, namespace: weather-lab}
+spec:
+  serviceName: weather-station
+  replicas: 10
+  selector: {matchLabels: {app: weather-station}}
+  template:
+    metadata: {labels: {app: weather-station}}
+    spec:
+      containers:
+      - name: weather-station
+        image: weather-station:1.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - {name: KAFKA_BOOTSTRAP_SERVERS, value: "kafka:9092"}
+        - {name: WEATHER_TOPIC, value: "weather-readings"}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: weather-station, namespace: weather-lab}
+spec:
+  clusterIP: None
+  selector: {app: weather-station}
+  ports: [{port: 8080, targetPort: 8080}]
